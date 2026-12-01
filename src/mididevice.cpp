@@ -476,7 +476,7 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         m_pSynth->BankSelectLSB(m_Message.d2);
                         break;
 
-                    case 64: // Sustain
+                    case 16: // Sustain
                         m_pSynth->SetSustain(m_Message.d2);
                         break;
                         
@@ -541,6 +541,14 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         break;
 
                     // Minilab 3 sliders
+                    case 82: // Slider 1 → Filter Cutoff
+                        m_pSynth->SetFilterCutoff(m_Message.d2);
+                        break;
+
+                    case 83: // Slider 2 → Filter Resonance
+                        m_pSynth->SetFilterResonance(m_Message.d2);
+                        break;
+
                     case 85: // Slider 3 → Master Tune
                         m_pSynth->SetMasterTune(m_Message.d2);
                         break;
