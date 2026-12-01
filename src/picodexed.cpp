@@ -158,6 +158,26 @@ void CPicoDexed::BankSelectLSB (uint8_t ucLSB)
     m_bBankSel = true;
 }
 
+unsigned CPicoDexed::GetNumBanks (void)
+{
+    return m_nBanks;
+}
+
+unsigned CPicoDexed::GetNumVoices (void)
+{
+    return NUM_VOICES;
+}
+
+unsigned CPicoDexed::GetCurrentBank (void)
+{
+    return m_nCurrentBank;
+}
+
+unsigned CPicoDexed::GetCurrentProgram (void)
+{
+    return m_nCurrentVoice;
+}
+
 void CPicoDexed::InitControllers (void)
 {
     m_Dexed.setGain((uint8_t)127); // Full volume

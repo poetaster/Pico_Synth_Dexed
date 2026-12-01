@@ -114,6 +114,10 @@ public:
     void SetChannel (uint8_t ucChannel);
     uint8_t GetChannel (void);
 
+    // Minilab 3 general encoder (CC 0x72) and its button (CC 0x73)
+    void MiniLabProgram (uint8_t ucPos);   // Encoder rotation → program up/down
+    void MiniLabBank (void);               // Encoder button press → next bank
+
     virtual void Send (const uint8_t *pMessage, size_t nLength) {}
     virtual bool Read (uint8_t *pData) { return false; }
 
@@ -131,6 +135,7 @@ private:
 private:
     CPicoDexed *m_pSynth;
     uint8_t  m_ucChannel;
+    int16_t  m_nGenEncPos;  // Last Minilab general encoder position (CC 0x72), -1 = not seen yet
     unsigned m_nPendingIdx;
     uint8_t  m_ucPending[3];
     unsigned m_nPendingExpectedLength;

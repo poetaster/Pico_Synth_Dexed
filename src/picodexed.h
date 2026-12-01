@@ -57,6 +57,10 @@ public:
     void ProgramChange (uint8_t ucProgram);
     void BankSelectMSB (uint8_t ucMSB);
     void BankSelectLSB (uint8_t ucLSB);
+    unsigned GetNumBanks (void);
+    unsigned GetNumVoices (void);
+    unsigned GetCurrentBank (void);
+    unsigned GetCurrentProgram (void);
     void InitControllers (void);
 
     void SetAfterTouch (uint8_t nAfterTouch);
