@@ -224,7 +224,7 @@ void Dexed::getSamples(float* buffer, uint16_t n_samples)
     }
   }
 
-//  fx.process(buffer, n_samples); // Needed for fx.Gain()!!!
+  fx.process(buffer, n_samples); // OBX-style 4-pole LPF (Cutoff/Reso) + fx gain
 
 #ifndef TEENSYDUINO
 #ifndef RASPBERRYPI_PICO
@@ -284,6 +284,27 @@ void Dexed::getSamples(int16_t* buffer, uint16_t n_samples)
           audiobuf.get()[j] = 0;
         }
       }
+    }
+  }
+
+  // FX stage: OBX-style 4-pole LPF (filter cutoff / resonance) + FX gain.
+  // This int16 path is the one the audio callback actually uses, while the
+  // float path's fx.process() is never reached - so apply it here.
+  // (fx.process early-returns at the default Cutoff == 1.0, so untouched
+  //  sliders cost almost nothing.)
+  if (n_samples <= 1024)
+  {
+    static float fxbuf[1024];
+
+    for (uint16_t i = 0; i < n_samples; i++)
+      fxbuf[i] = (float)buffer[i] / 32768.0f;
+
+    fx.process(fxbuf, n_samples);
+
+    for (uint16_t i = 0; i < n_samples; i++)
+    {
+      float s = fxbuf[i] * 32768.0f;
+      buffer[i] = (int16_t)(s > 32767.0f ? 32767 : (s < -32768.0f ? -32768 : s));
     }
   }
 #endif

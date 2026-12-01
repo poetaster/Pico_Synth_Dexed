@@ -156,7 +156,13 @@ void PluginFx::process(float *work, uint16_t sampleSize) {
     rReso = (0.991 - logsc(1 - Reso, 0, 0.991));
     R24 = 3.5 * rReso;
 
-    float cutoffNorm = logsc(Cutoff, 60, 19000);
+    // tan() below goes negative for frequencies above sr/2, which makes the
+    // filter coefficients diverge (silence/clip). The 60..19000 Hz range
+    // assumes a >=44.1 kHz sample rate, so cap the top to well under Nyquist.
+    float maxHz = sampleRate * 0.45f;
+    if (maxHz > 19000.0f) maxHz = 19000.0f;
+
+    float cutoffNorm = logsc(Cutoff, 60, maxHz);
     rCutoff = (float)tanf(cutoffNorm * sampleRateInv * M_PI);
 
     pCutoff = Cutoff;
