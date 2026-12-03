@@ -12,28 +12,21 @@ I2S DAC(OUTPUT, pBCLK, pDOUT);
 
 #include "picodexed.h"
 
-uint8_t fmpiano_sysex[163] = {  // Full SysEx voice frame: F0 43 00 00 01 1B <155 data> <checksum> F7
-  240, 67, 0, 0, 1, 27, 95, 29,
-  20, 50, 99, 95, 0, 0, 41, 0,
-  19, 0, 0, 3, 0, 6, 79, 0,
-  1, 0, 14, 95, 20, 20, 50, 99,
-  95, 0, 0, 0, 0, 0, 0, 0,
-  3, 0, 0, 99, 0, 1, 0, 0,
-  95, 29, 20, 50, 99, 95, 0, 0,
-  0, 0, 0, 0, 0, 3, 0, 6,
-  89, 0, 1, 0, 7, 95, 20, 20,
-  50, 99, 95, 0, 0, 0, 0, 0,
-  0, 0, 3, 0, 2, 99, 0, 1,
-  0, 7, 95, 50, 35, 78, 99, 75,
-  0, 0, 0, 0, 0, 0, 0, 3,
-  0, 7, 58, 0, 14, 0, 7, 96,
-  25, 25, 67, 99, 75, 0, 0, 0,
-  0, 0, 0, 0, 3, 0, 2, 99,
-  0, 1, 0, 10, 94, 67, 95, 60,
-  50, 50, 50, 50, 4, 6, 0, 34,
-  33, 0, 0, 0, 4, 3, 24, 70,
-  77, 45, 80, 73, 65, 78, 79, 0,
-  0, 120, 247
+uint8_t fmpiano_sysex[163] = {
+  240, 67, 0, 0, 1, 27,                                                    // SysEx header: F0 43 00 00 01 1B
+  95, 29, 20, 50, 99, 95, 0, 0, 41, 0, 19, 0, 0, 3, 0, 6, 79, 0, 1, 0, 14,  // OP6 eg_rate_1-4, level_1-4, kbd_lev_scl_brk_pt, kbd_lev_scl_lft_depth, kbd_lev_scl_rht_depth, kbd_lev_scl_lft_curve, kbd_lev_scl_rht_curve, kbd_rate_scaling, amp_mod_sensitivity, key_vel_sensitivity, operator_output_level, osc_mode, osc_freq_coarse, osc_freq_fine, osc_detune
+  95, 20, 20, 50, 99, 95, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 99, 0, 1, 0, 0,  // OP5 (same 21 fields)
+  95, 29, 20, 50, 99, 95, 0, 0, 0, 0, 0, 0, 0, 3, 0, 6, 89, 0, 1, 0, 7,  // OP4 (same 21 fields)
+  95, 20, 20, 50, 99, 95, 0, 0, 0, 0, 0, 0, 0, 3, 0, 2, 99, 0, 1, 0, 7,  // OP3 (same 21 fields)
+  95, 50, 35, 78, 99, 75, 0, 0, 0, 0, 0, 0, 0, 3, 0, 7, 58, 0, 14, 0, 7,  // OP2 (same 21 fields)
+  96, 25, 25, 67, 99, 75, 0, 0, 0, 0, 0, 0, 0, 3, 0, 2, 99, 0, 1, 0, 10,  // OP1 (same 21 fields)
+  94, 67, 95, 60, 50, 50, 50, 50,    // 4 * pitch EG rates, 4 * pitch EG level
+  4, 6, 0,    // algorithm, feedback, osc sync
+  34, 33, 0, 0, 0, 4,    // lfo speed, lfo delay, lfo pitch_mod_depth, lfo_amp_mod_depth, lfo_sync, lfo waveform
+  3, 24,    // pitch_mod_sensitivity, transpose
+  70, 77, 45, 80, 73, 65, 78, 79, 0, 0,    // 10 * char for name ("FM-PIANO  ")
+  120,                                                              // checksum
+  247                                                             // F7
 }; // FM-Piano
 
 CPicoDexed picoDexed;
