@@ -135,7 +135,6 @@ private:
 private:
     CPicoDexed *m_pSynth;
     uint8_t  m_ucChannel;
-    int16_t  m_nGenEncPos;  // Last Minilab general encoder position (CC 0x72), -1 = not seen yet
     unsigned m_nPendingIdx;
     uint8_t  m_ucPending[3];
     unsigned m_nPendingExpectedLength;

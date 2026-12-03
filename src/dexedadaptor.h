@@ -92,9 +92,25 @@ public:
         Dexed::setSustain (sustain);
         spin_unlock_unsafe(spinlock);
     }
+
+    // Remember the last requested master tune. Dexed::getMasterTune()
+    // DO WE?
+    void setMasterTune (int8_t tune)
+    {
+        m_lastMasterTune = (uint8_t)constrain(tune, 0, 99);
+        spin_lock_unsafe_blocking(spinlock);
+        Dexed::setMasterTune (tune);
+        spin_unlock_unsafe(spinlock);
+    }
+
+    uint8_t lastMasterTune (void) const
+    {
+        return m_lastMasterTune;
+    }
     
 private:
     int spinlock_num;
     spin_lock_t *spinlock;
+    uint8_t m_lastMasterTune = 0;
 };
 #endif

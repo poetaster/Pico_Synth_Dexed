@@ -476,7 +476,7 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         m_pSynth->BankSelectLSB(m_Message.d2);
                         break;
 
-                    case 16: // Sustain
+                    case 64: // Sustain
                         m_pSynth->SetSustain(m_Message.d2);
                         break;
                         
@@ -536,8 +536,8 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         m_pSynth->SetLFOSpeed(m_Message.d2);
                         break;
 
-                    case 76: // Enc 3 → Foot/Pedal
-                        m_pSynth->SetFootControl(m_Message.d2);
+                    case 76: // Enc 3 → FM algorithm (full 0-127 range maps to 32 algorithms)
+                        m_pSynth->SetAlgorithm(m_Message.d2);
                         break;
 
                     // Minilab 3 sliders

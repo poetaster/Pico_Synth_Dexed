@@ -268,6 +268,11 @@ void CPicoDexed::SetMasterTune (uint8_t nTuning)
     }
 }
 
+uint8_t CPicoDexed::GetMasterTune (void)
+{
+    return m_Dexed.lastMasterTune();
+}
+
 void CPicoDexed::SetFilterCutoff (uint8_t nCutoff)
 {
     // PluginFx expects a normalized value: 0.0 = fully closed (60 Hz),
@@ -281,6 +286,18 @@ void CPicoDexed::SetFilterResonance (uint8_t nResonance)
     m_Dexed.setFilterResonance (0.991f * (float)nResonance / 127.0f);
 }
 
+uint8_t CPicoDexed::GetFilterCutoff (void)
+{
+    // Inverse of SetFilterCutoff: the engine stores 0.0 .. 1.0
+    return (uint8_t)(m_Dexed.getFilterCutoff() * 127.0f + 0.5f);
+}
+
+uint8_t CPicoDexed::GetFilterResonance (void)
+{
+    // Inverse of SetFilterResonance: the engine stores 0.0 .. 0.991
+    return (uint8_t)(m_Dexed.getFilterResonance() / 0.991f * 127.0f + 0.5f);
+}
+
 void CPicoDexed::SetLFOSpeed (uint8_t nSpeed)
 {
     m_Dexed.setLFOSpeed(nSpeed);
@@ -288,7 +305,29 @@ void CPicoDexed::SetLFOSpeed (uint8_t nSpeed)
 
 void CPicoDexed::SetLFOWaveform (uint8_t nWave)
 {
-    m_Dexed.setLFOWaveform(nWave);
+    // Dexed supports waveforms 0..5, so scale the full 0..127
+    // controller range onto that.
+    m_Dexed.setLFOWaveform ((nWave * 5) / 127);
+}
+
+uint8_t CPicoDexed::GetLFOWaveform (void)
+{
+    // Inverse of SetLFOWaveform
+    return m_Dexed.getLFOWaveform() * 127 / 5;
+}
+
+void CPicoDexed::SetAlgorithm (uint8_t nAlgorithm)
+{
+    // Dexed supports algorithms 0..31 and refreshes the voice,
+    // so this takes effect live. Scale the full 0..127 controller
+    // range onto the 32 algorithms.
+    m_Dexed.setAlgorithm ((nAlgorithm * 31) / 127);
+}
+
+uint8_t CPicoDexed::GetAlgorithm (void)
+{
+    // Inverse of SetAlgorithm
+    return m_Dexed.getAlgorithm() * 127 / 31;
 }
 
 void CPicoDexed::SetPitchBend (uint8_t nVal1, uint8_t nVal2)

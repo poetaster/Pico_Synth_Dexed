@@ -71,10 +71,16 @@ public:
     void SetSustain (uint8_t nSustain);
     void SetPortamento (uint8_t nPortamento);
     void SetMasterTune (uint8_t nTuning);
+    uint8_t GetMasterTune (void);
     void SetFilterCutoff (uint8_t nCutoff);
+    uint8_t GetFilterCutoff (void);
     void SetFilterResonance (uint8_t nResonance);
+    uint8_t GetFilterResonance (void);
     void SetLFOSpeed (uint8_t nSpeed);
     void SetLFOWaveform (uint8_t nWave);
+    uint8_t GetLFOWaveform (void);
+    void SetAlgorithm (uint8_t nAlgorithm);
+    uint8_t GetAlgorithm (void);
     void SetPitchBend (uint8_t nVal1, uint8_t nVal2);
     void SetMonoMode (bool bMono);
 
@@ -110,6 +116,7 @@ private:
     unsigned m_nCurrentBank;
     bool m_bBankSel;
     unsigned m_nVolume;
+    // THESE should go
     bool m_bDisplayChanged;
     int  m_nRotation;
     bool m_bBtnPressed;     // Debounced encoder button state (true = pressed)
