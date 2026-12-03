@@ -94,6 +94,13 @@ void CPicoDexed::Process (void)
     m_SerialMIDI.Process ();
 }
 
+void CPicoDexed::GetVoiceName (char* buffer)
+{
+    // Take voice name from current loaded voice parameters.
+    memcpy(buffer, &m_voice[VOICE_NAME], VOICE_NAME_SIZE);
+    buffer[VOICE_NAME_SIZE] = 0;
+}
+
 void CPicoDexed::DisplayVoiceName()
 {
     // Take voice name from current loaded voice parameters.
@@ -482,6 +489,16 @@ void CPicoDexed::loadVoiceParameters (const uint8_t* data)
 
     m_Dexed.loadVoiceParameters(&voice[6]);
     m_Dexed.doRefreshVoice();
+}
+
+void CPicoDexed::setEngineType (uint8_t engine)
+{
+    m_Dexed.setEngineType (engine);
+}
+
+uint8_t CPicoDexed::getEngineType (void)
+{
+    return m_Dexed.getEngineType ();
 }
 
 void CPicoDexed::ProcessSound (void)

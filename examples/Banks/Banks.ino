@@ -1,65 +1,82 @@
-#include <Audio.h>
-#include "synth_dexed.h"
-#include "banks.h"
+#include <Arduino.h>
+#include <I2S.h>
+#define SAMPLERATE 24000
 
-AudioSynthDexed          dexed(4, DEXED_SAMPLE_RATE); // 4 voices max
-AudioOutputI2S           i2s1;
-AudioControlSGTL5000     sgtl5000_1;
-AudioConnection          patchCord1(dexed, 0, i2s1, 0);
-AudioConnection          patchCord2(dexed, 0, i2s1, 1);
+#define pBCLK 8 
+#define pWS (pBCLK+1)
+#define pDOUT 10
+I2S DAC(OUTPUT, pBCLK, pDOUT);
+
+// One render block == one I2S buffer == kBlockSize stereo frames.
+#define kBlockSize 64   /* must be a multiple of the engine internal block size (_N_ = 64) */
+
+#include "picodexed.h"
+
+CPicoDexed picoDexed;
 
 void setup()
 {
-  Serial.begin(230400);
-
-  AudioMemory(32);
-
-  sgtl5000_1.enable();
-  sgtl5000_1.lineOutLevel(29);
-  sgtl5000_1.dacVolumeRamp();
-  sgtl5000_1.dacVolume(1.0);
-  sgtl5000_1.unmuteHeadphone();
-  sgtl5000_1.unmuteLineout();
-  sgtl5000_1.volume(0.8, 0.8); // Headphone volume
-
   randomSeed(analogRead(0));
+  picoDexed.Init();                 // MIDI UART + voice table (bank 0, voice 0)
+
+  //      SELF-TEST: play middle C for ~1.5 s on boot (remove after testing)
+  picoDexed.keydown(60, 100);
+  delay(1500);
+  picoDexed.keyup(60);
 }
 
+//  CORE 0  --  MIDI in + engine control
 void loop()
 {
-  uint8_t b = random(0, 10);
-  uint8_t v = random(0, 32);
-  uint8_t t = random(0, 36);
-  char voice_name[11];
-  uint8_t decoded_voice[156];
+  picoDexed.Process();              // parse MIDI -> engine (spin-locked)
 
-  memset(voice_name, 0, 11);
-  memcpy(voice_name, &progmem_bank[b][v][117], 10);
+  // Every 5 s, pick a random voice from a random bank and play a demo chord.
+  static uint32_t last_voice = 0;
+  if (millis() - last_voice >= 5000) {
+    last_voice = millis();
 
-  Serial.print("Voice: ");
-  Serial.print(voice_name);
-  Serial.print(" ");
-  Serial.print("Transpose: ");
-  Serial.println(t);
+    uint8_t bank  = random(0, picoDexed.GetNumBanks());
+    uint8_t voice = random(0, picoDexed.GetNumVoices());
+    picoDexed.BankSelectLSB (bank);
+    picoDexed.ProgramChange (voice);
 
-  dexed.decodeVoice(progmem_bank[b][v],decoded_voice); 
-  dexed.loadVoiceParameters(decoded_voice);
-  dexed.setTranspose(t);
+    char name[11];
+    picoDexed.GetVoiceName (name);
+    Serial.printf("Voice: %s (bank %d, voice %d)\n", name, bank, voice);
 
-  Serial.println("Key-Down");
-  dexed.keydown(48, 100);
-  delay(100);
-  dexed.keydown(52, 100);
-  delay(100);
-  dexed.keydown(55, 100);
-  delay(100);
-  dexed.keydown(60, 100);
-  delay(2000);
+    Serial.println("Key-Down");
+    picoDexed.keydown(48, 100);
+    delay(100);
+    picoDexed.keydown(52, 100);
+    delay(100);
+    picoDexed.keydown(55, 100);
+    delay(100);
+    picoDexed.keydown(60, 100);
+    delay(2000);
 
-  Serial.println("Key-Up");
-  dexed.keyup(48);
-  dexed.keyup(52);
-  dexed.keyup(55);
-  dexed.keyup(60);
-  delay(1000);
+    Serial.println("Key-Up");
+    picoDexed.keyup(48);
+    picoDexed.keyup(52);
+    picoDexed.keyup(55);
+    picoDexed.keyup(60);
+    delay(1000);
+  }
+}
+
+void setup1()
+{
+  DAC.setBuffers(4, kBlockSize);    // 4 buffers x 64 stereo frames (10.7 ms latency)
+  DAC.setFrequency(SAMPLERATE);
+  DAC.begin();                      // DMA IRQ enabled on core 1
+}
+
+//  CORE 1  --  audio render -> I2S
+void loop1()
+{
+  if (DAC.availableForWrite() >= kBlockSize * 4) {   // bytes = frames*4
+    static int16_t smp[kBlockSize];
+    CPicoDexed::SampleCallback(smp, kBlockSize);     // render mono (spin-locked)
+    for (size_t i = 0; i < kBlockSize; i++)
+      DAC.write16(smp[i], smp[i]);                    // mono -> L/R, one word each
+  }
 }

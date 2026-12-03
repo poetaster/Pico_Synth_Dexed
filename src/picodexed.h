@@ -61,6 +61,7 @@ public:
     unsigned GetNumVoices (void);
     unsigned GetCurrentBank (void);
     unsigned GetCurrentProgram (void);
+    void GetVoiceName (char* buffer);
     void InitControllers (void);
 
     void SetAfterTouch (uint8_t nAfterTouch);
@@ -101,6 +102,10 @@ public:
     void setAftertouchTarget(uint8_t target);
     void loadVoiceParameters(const uint8_t* data);
     void setVoiceDataElement(uint8_t data, uint8_t number);
+
+    // Engine selection (see ENGINES in dexed.h)
+    void setEngineType (uint8_t engine);
+    uint8_t getEngineType (void);
 
     void ProcessSound (void);
     static void SampleCallback (int16_t *pBuffer, size_t BufferSize);
