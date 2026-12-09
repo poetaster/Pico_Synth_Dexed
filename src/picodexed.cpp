@@ -310,6 +310,12 @@ void CPicoDexed::SetLFOSpeed (uint8_t nSpeed)
     m_Dexed.setLFOSpeed(nSpeed);
 }
 
+uint8_t CPicoDexed::GetLFOSpeed (void)
+{
+    // Inverse of SetLFOSpeed
+    return m_Dexed.getLFOSpeed();
+}
+
 void CPicoDexed::SetLFOWaveform (uint8_t nWave)
 {
     // Dexed supports waveforms 0..5, so scale the full 0..127

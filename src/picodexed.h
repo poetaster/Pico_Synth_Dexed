@@ -78,6 +78,7 @@ public:
     void SetFilterResonance (uint8_t nResonance);
     uint8_t GetFilterResonance (void);
     void SetLFOSpeed (uint8_t nSpeed);
+    uint8_t GetLFOSpeed (void);
     void SetLFOWaveform (uint8_t nWave);
     uint8_t GetLFOWaveform (void);
     void SetAlgorithm (uint8_t nAlgorithm);
