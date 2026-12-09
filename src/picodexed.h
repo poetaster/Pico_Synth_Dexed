@@ -83,6 +83,8 @@ public:
     void SetAlgorithm (uint8_t nAlgorithm);
     uint8_t GetAlgorithm (void);
     void SetPitchBend (uint8_t nVal1, uint8_t nVal2);
+    void SetPitchBend (uint16_t Value);
+
     void SetMonoMode (bool bMono);
 
     // SysEx handling functions

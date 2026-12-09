@@ -345,6 +345,11 @@ void CPicoDexed::SetPitchBend (uint8_t nVal1, uint8_t nVal2)
     }
 }
 
+void CPicoDexed::SetPitchBend (uint16_t nVal1)
+{
+    m_Dexed.setPitchbend(nVal1);
+}
+
 void CPicoDexed::SetMonoMode (bool bMono)
 {
     m_Dexed.setMonoMode(bMono);
