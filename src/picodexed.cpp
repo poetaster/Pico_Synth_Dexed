@@ -320,13 +320,13 @@ void CPicoDexed::SetLFOWaveform (uint8_t nWave)
 {
     // Dexed supports waveforms 0..5, so scale the full 0..127
     // controller range onto that.
-    m_Dexed.setLFOWaveform ((nWave * 5) / 127);
+    m_Dexed.setLFOWaveform (nWave);
 }
 
 uint8_t CPicoDexed::GetLFOWaveform (void)
 {
     // Inverse of SetLFOWaveform
-    return m_Dexed.getLFOWaveform() * 127 / 5;
+    return m_Dexed.getLFOWaveform();
 }
 
 void CPicoDexed::SetAlgorithm (uint8_t nAlgorithm)
@@ -334,13 +334,13 @@ void CPicoDexed::SetAlgorithm (uint8_t nAlgorithm)
     // Dexed supports algorithms 0..31 and refreshes the voice,
     // so this takes effect live. Scale the full 0..127 controller
     // range onto the 32 algorithms.
-    m_Dexed.setAlgorithm ((nAlgorithm * 31) / 127);
+    m_Dexed.setAlgorithm (nAlgorithm);
 }
 
 uint8_t CPicoDexed::GetAlgorithm (void)
 {
     // Inverse of SetAlgorithm
-    return m_Dexed.getAlgorithm() * 127 / 31;
+    return m_Dexed.getAlgorithm();
 }
 
 void CPicoDexed::SetPitchBend (uint8_t nVal1, uint8_t nVal2)
