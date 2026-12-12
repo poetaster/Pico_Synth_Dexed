@@ -279,8 +279,12 @@ void Dexed::getSamples(int16_t* buffer, uint16_t n_samples)
 
         for (uint8_t j = 0; j < _N_; ++j)
         {
-          int16_t tmp = audiobuf.get()[j] >> (16 + simple_gain);
-          buffer[i + j] += tmp;
+          // Scaling matches the original float path:
+          //   signed_saturate_rshift(audiobuf >> 4, 24, 9) / 32768.0 -> arm_float_to_q15
+          // reduces to (audiobuf >> 13) clamped to the int16 range.
+          // (The earlier >> (16 + simple_gain) was 3 bits / 8x / ~18 dB too quiet.)
+          int32_t acc = (int32_t)buffer[i + j] + (audiobuf.get()[j] >> (13 + simple_gain));
+          buffer[i + j] = (acc > 32767) ? 32767 : (acc < -32768) ? -32768 : (int16_t)acc;
           audiobuf.get()[j] = 0;
         }
       }
