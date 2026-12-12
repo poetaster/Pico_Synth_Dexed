@@ -249,7 +249,7 @@ void CPicoDexed::SetSustain (uint8_t nSustain)
     {
         m_Dexed.setSustain(false);
     }
-    else if (nSustain < 127)
+    else
     {
         m_Dexed.setSustain(true);
     }
